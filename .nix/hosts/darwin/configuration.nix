@@ -92,7 +92,6 @@ in
       "tailscale-app"
       "telegram"
       "the-unarchiver"
-      "ticktick"
       "visual-studio-code"
       "whatsapp"
     ];
