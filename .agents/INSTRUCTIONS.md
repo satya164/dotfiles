@@ -74,11 +74,9 @@ Do not try to keep backwards compatibility unless explicitly requested.
 
 ## Tests
 
-Write tests only if explicitly asked. If you add or update tests, run them to confirm that they are passing.
+Write tests only if explicitly asked. If the work involves changing user-facing behavior, ask whether tests should be added. If you add or update tests, run them to confirm that they are passing.
 
 Fix tests that your change broke. For failures that pre-date your change, ask before fixing them.
-
-Do not run only focused tests for the final verification - run all tests.
 
 Tests:
 
