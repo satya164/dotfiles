@@ -2,6 +2,8 @@
 	name = Satyajit Sahoo
 	email = satyajit.happy@gmail.com
 	signingkey = ~/.ssh/id_ed25519.pub
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers
 [core]
 	pager = delta
 	excludesfile = ~/.gitignore_global
@@ -12,6 +14,8 @@
 [status]
 	showStash = true
 	submoduleSummary = true
+[checkout]
+	defaultRemote=origin
 [pull]
 	default = current
 	rebase = true
@@ -79,7 +83,18 @@
 	ls = log --pretty=format:"%C(yellow)%h%Cred%d\\ %Creset%s%Cblue\\ [%cn]" --decorate
 	pr = "!f() { git fetch -fu ${2:-$(git remote | grep ^upstream || echo origin)} refs/pull/$1/head:pr/$1 && git checkout pr/$1; }; f"
 	track = "!git branch --set-upstream-to=origin/$(git symbolic-ref --short HEAD)"
-	cleanup = !git switch $(git remote show origin | sed -n '/HEAD branch/s/.*: //p') && git pull --prune && git branch --format '%(refname:short) %(upstream:track)' | awk '$2 == \"[gone]\" { print $1 }' | xargs -r git branch -D && git remote | grep -v '^origin$' | xargs -I {} git remote remove {}
+	cleanup = "!f() { \
+		unset GIT_DIR && \
+		cd \"$(git worktree list --porcelain | sed -n '1s/^worktree //p')\" && \
+		git switch $(git remote show origin | sed -n '/HEAD branch/s/.*: //p') && \
+		git pull --prune && \
+		for branch in $(git branch --format '%(refname:short) %(upstream:track)' | awk '$2 == \"[gone]\" { print $1 }'); do \
+			worktree=$(git worktree list --porcelain | awk -v ref=\"refs/heads/$branch\" '/^worktree / { path = substr($0, 10) } $0 == \"branch \" ref { print path }'); \
+			{ [ -z \"$worktree\" ] || git worktree remove \"$worktree\"; } && git branch -D \"$branch\"; \
+		done; \
+		git worktree prune && \
+		git remote | grep -v '^origin$' | xargs -I {} git remote remove {}; \
+	}; f"
 
 [include]
 	path = ~/.gitconfig_local
