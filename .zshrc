@@ -25,11 +25,6 @@ if [[ -f $HOME/.zsh_local.zsh ]]; then source $HOME/.zsh_local.zsh; fi
 # Add local bin directory to path
 export PATH="$HOME/.local/bin:$PATH";
 
-# Language
-export LANGUAGE=en
-export LANG=en_US.UTF-8
-export LC_ALL=en_US.UTF-8
-
 export EDITOR=nvim
 
 # Theme
